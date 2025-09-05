@@ -12,6 +12,7 @@
                 color="primary"
                 flat
                 :label="$t('Add Phonebook')"
+                data-cy="csc-phonebook-add"
                 @click="openAddPhonebook()"
             />
         </template>
@@ -61,18 +62,21 @@
                                 icon="fas fa-phone-alt"
                                 color="primary"
                                 :label="$t('Call back')"
+                                data-cy="csc-phonebook-entry-callback"
                                 @click="homePageCall(row)"
                             />
                             <csc-popup-menu-item
                                 icon="fas fa-pen"
                                 color="primary"
                                 :label="$t('Edit')"
+                                data-cy="csc-phonebook-entry-edit"
                                 @click="showPhonebookDetails(row)"
                             />
                             <csc-popup-menu-item
                                 icon="delete"
                                 color="negative"
                                 :label="$t('Delete')"
+                                data-cy="csc-phonebook-entry-delete"
                                 @click="deleteRow(row)"
                             />
                         </csc-more-menu>
