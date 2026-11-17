@@ -5,7 +5,7 @@ import {
     httpApi,
     patchAdd,
     patchRemove,
-    patchReplace,
+    patchReplaceFieldsFull,
     patchReplaceFull
 } from 'src/api/common'
 import { PBX_CONFIG_ORDER_BY, PBX_CONFIG_ORDER_DIRECTION } from 'src/api/pbx-config'
@@ -83,6 +83,7 @@ export function createDevice (deviceData) {
         httpApi.post('api/pbxdevices/', {
             station_name: deviceData.stationName,
             identifier: deviceData.identifier,
+            serial_number: deviceData.serialNumber || null,
             profile_id: deviceData.profile
         }).then((res) => {
             resolve(res)
@@ -110,57 +111,17 @@ export function removeDevice (id) {
     })
 }
 
-export function setDeviceStationName (deviceId, stationName) {
-    return new Promise((resolve, reject) => {
-        Promise.resolve().then(() => {
-            return patchReplaceFull({
-                path: `api/pbxdevices/${deviceId}`,
-                fieldPath: 'station_name',
-                value: stationName
-            })
-        }).then((device) => {
-            resolve(device)
-        }).catch((err) => {
-            reject(err)
-        })
-    })
-}
-
-export function setDeviceIdentifier (deviceId, identifier) {
-    return new Promise((resolve, reject) => {
-        Promise.resolve().then(() => {
-            return patchReplaceFull({
-                path: `api/pbxdevices/${deviceId}`,
-                fieldPath: 'identifier',
-                value: identifier
-            })
-        }).then((device) => {
-            resolve(device)
-        }).catch((err) => {
-            reject(err)
-        })
-    })
-}
-
-export function setDeviceProfile (deviceId, profileId) {
-    return new Promise((resolve, reject) => {
-        Promise.resolve().then(() => {
-            return patchReplace({
-                path: `api/pbxdevices/${deviceId}`,
-                fieldPath: 'lines',
-                value: []
-            })
-        }).then(() => {
-            return patchReplaceFull({
-                path: `api/pbxdevices/${deviceId}`,
-                fieldPath: 'profile_id',
-                value: profileId
-            })
-        }).then((device) => {
-            resolve(device)
-        }).catch((err) => {
-            reject(err)
-        })
+export function updateDevice (deviceId, fields) {
+    const changes = { ...fields }
+    if (changes.profile_id !== undefined) {
+        changes.lines = []
+    }
+    if (changes.serial_number !== undefined) {
+        changes.serial_number = changes.serial_number || null
+    }
+    return patchReplaceFieldsFull({
+        path: `api/pbxdevices/${deviceId}`,
+        fields: changes
     })
 }
 

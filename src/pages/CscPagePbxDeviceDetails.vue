@@ -55,14 +55,14 @@
                         v-model="changes.station_name"
                         :label="$t('Station name')"
                         :disable="isLoading"
-                        @keyup.enter="save"
+                        @keyup.enter="saveStationName"
                     >
                         <template
                             v-if="hasStationNameChanged"
                             #append
                         >
                             <csc-input-button-save
-                                @click.stop="save"
+                                @click.stop="saveStationName"
                             />
                             <csc-input-button-reset
                                 @click.stop="resetStationName"
@@ -75,7 +75,7 @@
                         :label="$t('MAC address')"
                         :error="!isIdentifierValid"
                         :error-message="identifierErrorMessage"
-                        @keyup.enter="save"
+                        @keyup.enter="saveDeviceIdentity"
                     >
                         <template
                             v-if="hasIdentifierChanged"
@@ -83,10 +83,32 @@
                         >
                             <csc-input-button-save
                                 v-if="isIdentifierValid"
-                                @click.stop="save"
+                                @click.stop="saveDeviceIdentity"
                             />
                             <csc-input-button-reset
                                 @click.stop="resetIdentifier"
+                            />
+                        </template>
+                    </q-input>
+                    <q-input
+                        v-if="isGdmsModel"
+                        v-model.trim="changes.serial_number"
+                        :disable="isLoading"
+                        :label="$t('Serial number')"
+                        :error="!isSerialNumberValid"
+                        :error-message="serialNumberErrorMessage"
+                        @keyup.enter="saveDeviceIdentity"
+                    >
+                        <template
+                            v-if="hasSerialNumberChanged"
+                            #append
+                        >
+                            <csc-input-button-save
+                                v-if="isSerialNumberValid"
+                                @click.stop="saveDeviceIdentity"
+                            />
+                            <csc-input-button-reset
+                                @click.stop="resetSerialNumber"
                             />
                         </template>
                     </q-input>
@@ -103,7 +125,7 @@
                             #append
                         >
                             <csc-input-button-save
-                                @click.stop="save"
+                                @click.stop="saveDeviceIdentity"
                             />
                             <csc-input-button-reset
                                 @click.stop="resetProfile"
@@ -114,14 +136,14 @@
                         v-model="changes.admin_name"
                         :label="$t('Admin name')"
                         :disable="isLoadingPreferences"
-                        @keyup.enter="save"
+                        @keyup.enter="saveAdminName"
                     >
                         <template
                             v-if="hasAdminNameChanged"
                             #append
                         >
                             <csc-input-button-save
-                                @click.stop="save"
+                                @click.stop="saveAdminName"
                             />
                             <csc-input-button-reset
                                 @click.stop="resetAdminName"
@@ -133,14 +155,14 @@
                         v-model="changes.admin_pass"
                         :label="$t('Admin password')"
                         :disable="isLoadingPreferences"
-                        @keyup.enter="save"
+                        @keyup.enter="saveAdminPassword"
                     >
                         <template
                             v-if="hasAdminPasswordChanged"
                             #append
                         >
                             <csc-input-button-save
-                                @click.stop="save"
+                                @click.stop="saveAdminPassword"
                             />
                             <csc-input-button-reset
                                 @click.stop="resetAdminPassword"
@@ -256,6 +278,25 @@ export default {
             }
             return customMacAddress(this.changes?.identifier) ? '' : errorMessages.customMacAddress()
         },
+        selectedModelId () {
+            return this.deviceProfileMap[this.changes?.profile_id]?.device_id ?? null
+        },
+        // the serial number is only used by Grandstream GDMS models
+        isGdmsModel () {
+            const model = this.deviceModelMap[this.selectedModelId]
+            return model?.bootstrap_method === 'redirect_grandstream_gdms'
+        },
+        isSerialNumberValid () {
+            return (this.changes?.serial_number || '').length <= 64
+        },
+        serialNumberErrorMessage () {
+            return this.isSerialNumberValid
+                ? ''
+                : this.$t('{field} must have at most {maxLength} letters', {
+                    field: this.$t('Serial number'),
+                    maxLength: 64
+                })
+        },
         ...mapState('pbxDevices', [
             'deviceSelected',
             'deviceUpdateError',
@@ -358,6 +399,9 @@ export default {
         hasIdentifierChanged () {
             return this.changes.identifier !== this.deviceSelected?.identifier
         },
+        hasSerialNumberChanged () {
+            return (this.changes.serial_number || '') !== (this.deviceSelected?.serial_number || '')
+        },
         hasProfileChanged () {
             return this.changes.profile_id !== this.deviceSelected?.profile_id
         },
@@ -395,11 +439,27 @@ export default {
                 await this.getData(this.id)
             }
         },
-        deviceSelected () {
-            this.changes = this.getDeviceData()
+        deviceSelected (device, oldDevice) {
+            this.changes = this.refreshChanges(
+                device?.id === oldDevice?.id
+                    ? this.getDeviceData(oldDevice, this.devicePreferencesSelected)
+                    : null
+            )
         },
-        devicePreferencesSelected () {
-            this.changes = this.getDeviceData()
+        selectedModelId (modelId) {
+            if (modelId && !this.deviceModelMap[modelId]) {
+                this.loadDeviceModel({
+                    type: 'model',
+                    deviceId: modelId
+                })
+            }
+        },
+        devicePreferencesSelected (preferences, oldPreferences) {
+            this.changes = this.refreshChanges(
+                preferences?.id === oldPreferences?.id
+                    ? this.getDeviceData(this.deviceSelected, oldPreferences)
+                    : null
+            )
         },
         deviceUpdateState (state) {
             if (state === RequestState.succeeded) {
@@ -442,9 +502,7 @@ export default {
         ]),
         ...mapActions('pbxDevices', [
             'setDeviceKeys',
-            'setDeviceStationName',
-            'setDeviceIdentifier',
-            'setDeviceProfile',
+            'updateDevice',
             'setAdminName',
             'setAdminPassword',
             'setGui',
@@ -484,27 +542,43 @@ export default {
             this.expandDevicePreferences(deviceId)
             this.loadSubscribers()
         },
-        getDeviceData () {
-            if (!this.deviceSelected) {
+        getDeviceData (device = this.deviceSelected, preferences = this.devicePreferencesSelected) {
+            if (!device) {
                 return null
             }
 
             return {
-                station_name: this.deviceSelected.station_name,
-                identifier: this.deviceSelected.identifier,
-                profile_id: this.deviceSelected.profile_id,
-                admin_name: this.devicePreferencesSelected?.admin_name || undefined,
-                admin_pass: this.devicePreferencesSelected?.admin_pass || undefined,
-                web_gui_dis: this.devicePreferencesSelected?.web_gui_dis || false,
-                user_conf_priority: this.devicePreferencesSelected?.user_conf_priority || false,
-                FW_upg_dis: this.devicePreferencesSelected?.FW_upg_dis || false
+                station_name: device.station_name,
+                identifier: device.identifier,
+                serial_number: device.serial_number || '',
+                profile_id: device.profile_id,
+                admin_name: preferences?.admin_name || undefined,
+                admin_pass: preferences?.admin_pass || undefined,
+                web_gui_dis: preferences?.web_gui_dis || false,
+                user_conf_priority: preferences?.user_conf_priority || false,
+                FW_upg_dis: preferences?.FW_upg_dis || false
             }
+        },
+        refreshChanges (previousData) {
+            const data = this.getDeviceData()
+            if (!data || !this.changes || !previousData) {
+                return data
+            }
+            Object.keys(data).forEach((field) => {
+                if (this.changes[field] !== previousData[field]) {
+                    data[field] = this.changes[field]
+                }
+            })
+            return data
         },
         resetStationName () {
             this.changes.station_name = this.deviceSelected?.station_name
         },
         resetIdentifier () {
             this.changes.identifier = this.deviceSelected?.identifier
+        },
+        resetSerialNumber () {
+            this.changes.serial_number = this.deviceSelected?.serial_number || ''
         },
         resetAdminName () {
             this.changes.admin_name = this.devicePreferencesSelected?.admin_name
@@ -532,39 +606,57 @@ export default {
                 keys
             })
         },
-        save () {
+        saveStationName () {
             if (this.hasStationNameChanged) {
-                this.setDeviceStationName({
+                this.updateDevice({
                     deviceId: this.deviceSelected?.id,
-                    stationName: this.changes.station_name
-                })
-            }
-            if (this.hasIdentifierChanged && this.isIdentifierValid) {
-                this.setDeviceIdentifier({
-                    deviceId: this.deviceSelected?.id,
-                    identifier: this.changes.identifier
-                })
-            }
-            if (this.hasProfileChanged) {
-                this.setDeviceProfile({
-                    deviceId: this.deviceSelected?.id,
-                    profileId: this.changes.profile_id
-                }).then(() => {
-                    const newProfile = this.deviceProfileMap[this.changes.profile_id]
-                    if (newProfile && newProfile.device_id) {
-                        this.loadDeviceModel({
-                            type: 'all',
-                            deviceId: newProfile.device_id
-                        })
+                    fields: {
+                        station_name: this.changes.station_name
                     }
                 })
             }
+        },
+        saveDeviceIdentity () {
+            const serialNumberChanged = this.isGdmsModel && this.hasSerialNumberChanged
+            if ((this.hasIdentifierChanged && !this.isIdentifierValid) ||
+                (serialNumberChanged && !this.isSerialNumberValid)) {
+                return
+            }
+            const fields = {}
+            if (this.hasIdentifierChanged) {
+                fields.identifier = this.changes.identifier
+            }
+            if (serialNumberChanged) {
+                fields.serial_number = this.changes.serial_number
+            }
+            if (this.hasProfileChanged) {
+                fields.profile_id = this.changes.profile_id
+            }
+            if (Object.keys(fields).length === 0) {
+                return
+            }
+            this.updateDevice({
+                deviceId: this.deviceSelected?.id,
+                fields
+            }).then(() => {
+                const newProfile = this.deviceProfileMap[fields.profile_id]
+                if (newProfile && newProfile.device_id) {
+                    this.loadDeviceModel({
+                        type: 'all',
+                        deviceId: newProfile.device_id
+                    })
+                }
+            })
+        },
+        saveAdminName () {
             if (this.hasAdminNameChanged) {
                 this.setAdminName({
                     deviceId: this.deviceSelected?.id,
                     adminName: this.changes.admin_name
                 })
             }
+        },
+        saveAdminPassword () {
             if (this.hasAdminPasswordChanged) {
                 this.setAdminPassword({
                     deviceId: this.deviceSelected?.id,

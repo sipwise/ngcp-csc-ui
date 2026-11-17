@@ -47,9 +47,11 @@
                     :profiles="deviceProfileList"
                     :profile-map="deviceProfileMap"
                     :model-image-map="deviceModelImageMap"
+                    :model-map="deviceModelMap"
                     @cancel="disableDeviceAddForm"
                     @submit="createDevice"
                     @model-select-opened="loadProfileThumbnails()"
+                    @load-model="loadDeviceModel({ type: 'model', deviceId: $event })"
                 />
             </div>
         </q-slide-transition>

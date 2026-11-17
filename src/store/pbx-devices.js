@@ -6,11 +6,9 @@ import {
     getDeviceList,
     getDevicePreferences,
     removeDevice,
-    setDeviceIdentifier,
     setDeviceKeys,
-    setDeviceProfile,
-    setDeviceStationName,
-    setPreferenceDevice
+    setPreferenceDevice,
+    updateDevice
 } from 'src/api/pbx-devices'
 import { CreationState, RequestState, upsertById } from 'src/store/common'
 
@@ -346,38 +344,25 @@ export default {
                 context.commit('deviceRemovalFailed', err.message)
             })
         },
-        setDeviceStationName (context, options) {
+        async updateDevice (context, options) {
+            const fieldLabels = {
+                station_name: i18n.global.t('Station name'),
+                identifier: i18n.global.t('MAC address'),
+                profile_id: i18n.global.t('Phone model'),
+                serial_number: i18n.global.t('Serial number')
+            }
             context.commit('deviceUpdateRequesting', {
                 deviceId: options.deviceId,
-                deviceField: i18n.global.t('Station name')
+                deviceField: Object.keys(options.fields)
+                    .map((field) => fieldLabels[field] ?? field)
+                    .join(', ')
             })
-            setDeviceStationName(options.deviceId, options.stationName).then((device) => {
+            try {
+                const device = await updateDevice(options.deviceId, options.fields)
                 context.commit('deviceUpdateSucceeded', device)
-            }).catch((err) => {
+            } catch (err) {
                 context.commit('deviceUpdateFailed', err.message)
-            })
-        },
-        setDeviceIdentifier (context, options) {
-            context.commit('deviceUpdateRequesting', {
-                deviceId: options.deviceId,
-                deviceField: i18n.global.t('MAC address')
-            })
-            setDeviceIdentifier(options.deviceId, options.identifier).then((device) => {
-                context.commit('deviceUpdateSucceeded', device)
-            }).catch((err) => {
-                context.commit('deviceUpdateFailed', err.message)
-            })
-        },
-        setDeviceProfile (context, options) {
-            context.commit('deviceUpdateRequesting', {
-                deviceId: options.deviceId,
-                deviceField: i18n.global.t('Phone model')
-            })
-            setDeviceProfile(options.deviceId, options.profileId).then((device) => {
-                context.commit('deviceUpdateSucceeded', device)
-            }).catch((err) => {
-                context.commit('deviceUpdateFailed', err.message)
-            })
+            }
         },
         setDeviceKeys (context, options) {
             context.commit('deviceUpdateRequesting', {

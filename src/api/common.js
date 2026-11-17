@@ -272,6 +272,26 @@ export function patchRemoveFull (options) {
     return patchFull('remove', options)
 }
 
+export async function patchReplaceFieldsFull ({ path, fields }) {
+    const operations = Object.entries(fields).map(([field, value]) => ({
+        op: 'replace',
+        path: `/${field}`,
+        value
+    }))
+    let res
+    try {
+        res = await httpApi.patch(path, operations, {
+            headers: {
+                ...PATCH_HEADERS,
+                Prefer: Prefer.representation
+            }
+        })
+    } catch (err) {
+        handleResponseError(err)
+    }
+    return normalizeEntity(getJsonBody(res.data))
+}
+
 export async function post (options) {
     const requestOptions = _.merge({
         headers: POST_HEADERS
