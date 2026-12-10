@@ -654,18 +654,11 @@ export default {
         }
     },
     async mounted () {
-        const fetchMediaWrapperWidth = () => {
-            this.fetchLocalMediaWrapperWidth()
-            this.fetchRemoteMediaWrapperWidth()
-        }
-        const startCall = (media) => {
-            this.startCall(media)
-        }
-        fetchMediaWrapperWidth()
-        this.emitter.$on('window-resized', fetchMediaWrapperWidth)
-        this.emitter.$on('content-resized', fetchMediaWrapperWidth)
-        this.emitter.$on('orientation-changed', fetchMediaWrapperWidth)
-        this.emitter.$on('start-call', startCall)
+        this.fetchMediaWrapperWidth()
+        this.emitter.$on('window-resized', this.fetchMediaWrapperWidth)
+        this.emitter.$on('content-resized', this.fetchMediaWrapperWidth)
+        this.emitter.$on('orientation-changed', this.fetchMediaWrapperWidth)
+        this.emitter.$on('start-call', this.startCall)
         if (!navigator.userAgent.includes('Firefox')) {
             const permission = await navigator.permissions.query({ name: 'microphone' })
             this.permissionState = permission.state
@@ -679,7 +672,17 @@ export default {
             }
         }
     },
+    beforeUnmount () {
+        this.emitter.$off('window-resized', this.fetchMediaWrapperWidth)
+        this.emitter.$off('content-resized', this.fetchMediaWrapperWidth)
+        this.emitter.$off('orientation-changed', this.fetchMediaWrapperWidth)
+        this.emitter.$off('start-call', this.startCall)
+    },
     methods: {
+        fetchMediaWrapperWidth () {
+            this.fetchLocalMediaWrapperWidth()
+            this.fetchRemoteMediaWrapperWidth()
+        },
         fetchLocalMediaWrapperWidth () {
             if (this.$refs.localMediaWrapper) {
                 this.localMediaWrapperWidth = this.$refs.localMediaWrapper.clientWidth

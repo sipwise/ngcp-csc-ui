@@ -124,16 +124,20 @@ export default {
         }
     },
     mounted () {
-        this.emitter.$on('all-slots-saved', () => {
+        this.emitter.$on('all-slots-saved', this.onAllSlotsSaved)
+    },
+    beforeUnmount () {
+        this.emitter.$off('all-slots-saved', this.onAllSlotsSaved)
+    },
+    methods: {
+        onAllSlotsSaved () {
             if (this.expanded) {
                 this.toggle()
             }
             this.newDestination = this.personalSlot.destination
             this.currentDestination = this.personalSlot.destination
             this.hasDestinationChanged = this.newDestination !== this.currentDestination
-        })
-    },
-    methods: {
+        },
         confirmRowDeletion () {
             if (!this.addNewSlot) {
                 this.$q.dialog({

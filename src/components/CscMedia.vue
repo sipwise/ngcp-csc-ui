@@ -95,16 +95,18 @@ export default {
     },
     mounted () {
         this.assignStream(this.stream)
-        const fitMedia = () => {
-            this.fitMedia()
-        }
-        this.emitter.$on('window-resized', fitMedia)
-        this.emitter.$on('content-resized', fitMedia)
-        this.emitter.$on('orientation-changed', fitMedia)
+        this.emitter.$on('window-resized', this.fitMedia)
+        this.emitter.$on('content-resized', this.fitMedia)
+        this.emitter.$on('orientation-changed', this.fitMedia)
         this.$refs.media.addEventListener('playing', () => {
             this.loading = false
             this.fitMedia()
         })
+    },
+    beforeUnmount () {
+        this.emitter.$off('window-resized', this.fitMedia)
+        this.emitter.$off('content-resized', this.fitMedia)
+        this.emitter.$off('orientation-changed', this.fitMedia)
     },
     methods: {
         reset () {

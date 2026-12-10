@@ -17,7 +17,6 @@
 
 | Category | Files | Status | Action Required |
 |----------|-------|--------|-----------------|
-| **Helpers** | `store-helper.js` | Compatible | None - keep using |
 | **Boot Files** | `event-bus.js`, `filters.js`, `constants.js`, `appConfig.js`, `vuelidate.js` | Enhanced | None - new features available |
 | **API Layer** | `api/common.js` | Fixed | None - transparent fix |
 | **Store** | `store/common.js`, `store/apiHelper.js` | New helpers | Optional - use in new code |
