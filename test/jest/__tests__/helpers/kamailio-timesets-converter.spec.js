@@ -1,6 +1,5 @@
 /* eslint-disable */
 
-import { assert } from 'chai'
 import _ from 'lodash'
 import {
     getHumanTimesetsNormalized,
@@ -12,8 +11,9 @@ import {
 
 function deepEqualCheckAndInputDataMutationCheck (data, expectedResult, actionFn) {
     const clonnedData = _.cloneDeep(data)
-    assert.deepEqual(actionFn(clonnedData), expectedResult)
-    assert.deepEqual(clonnedData, data, 'Original data were mutated')
+    expect(actionFn(clonnedData)).toStrictEqual(expectedResult)
+    // the original data must not be mutated
+    expect(clonnedData).toStrictEqual(data)
 }
 
 describe('function getHumanTimesetsNormalized', function () {
@@ -72,19 +72,19 @@ describe('Human readable timesets to Kamailio format converter helpers', functio
     it('case: required field', function () {
 
         let options = [{}]
-        assert.throws(() => humanTimesetToKamailio(options))
+        expect(() => humanTimesetToKamailio(options)).toThrow()
 
         options = [{ weekday: 1 }]
-        assert.throws(() => humanTimesetToKamailio(options))
+        expect(() => humanTimesetToKamailio(options)).toThrow()
 
         options = [{ weekday: 1, from: '1:00' }]
-        assert.throws(() => humanTimesetToKamailio(options))
+        expect(() => humanTimesetToKamailio(options)).toThrow()
 
         options = [{ weekday: 1, to: '1:00' }]
-        assert.throws(() => humanTimesetToKamailio(options))
+        expect(() => humanTimesetToKamailio(options)).toThrow()
 
         options = [{ weekday: 1, from: '1:00', to: '2:00' }]
-        assert.doesNotThrow(() => humanTimesetToKamailio(options))
+        expect(() => humanTimesetToKamailio(options)).not.toThrow()
     })
 
     it('case: Mon 6:00-6:05', function () {
@@ -248,10 +248,10 @@ describe('Kamailio format to Human readable timesets converter helpers', functio
     it('case: required field', function () {
 
         const options = [{}]
-        assert.throws(() => kamailioTimesetToHuman(options))
+        expect(() => kamailioTimesetToHuman(options)).toThrow()
 
         const options2 = [{ wday: 1 }]
-        assert.doesNotThrow(() => kamailioTimesetToHuman(options2))
+        expect(() => kamailioTimesetToHuman(options2)).not.toThrow()
     })
 
     it('case: not supported fields', function () {
@@ -264,7 +264,7 @@ describe('Kamailio format to Human readable timesets converter helpers', functio
             }
         ]
 
-        assert.doesNotThrow(() => kamailioTimesetToHuman(options))
+        expect(() => kamailioTimesetToHuman(options)).not.toThrow()
 
         // There should be an exception if we have a not empty not supported field
         const options2 = [
@@ -274,7 +274,7 @@ describe('Kamailio format to Human readable timesets converter helpers', functio
             }
         ]
 
-        assert.throws(() => kamailioTimesetToHuman(options2))
+        expect(() => kamailioTimesetToHuman(options2)).toThrow()
     })
 
     it('case: Mon 6:00-6:05', function () {
@@ -440,37 +440,37 @@ describe('Human readable datesets to Kamailio format converter helpers', functio
     it('case: required field have correct format', function () {
 
         let options = [{}]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '', to: '' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '2020/01/01' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ to: '2020/01/01' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '1:00', to: '2:00' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '2020/01/00', to: '2020/01/33' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '2020/01/01', to: '2020/01/02' }]
-        assert.doesNotThrow(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).not.toThrow()
     })
 
     it('case: "from" date should be equal or less than "to" date', function () {
 
         let options = [{ from: '2020/01/02', to: '2020/01/01' }]
-        assert.throws(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).toThrow()
 
         options = [{ from: '2020/01/01', to: '2020/01/01' }]
-        assert.doesNotThrow(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).not.toThrow()
 
         options = [{ from: '2020/01/01', to: '2020/01/23' }]
-        assert.doesNotThrow(() => humanDatesetToKamailio(options))
+        expect(() => humanDatesetToKamailio(options)).not.toThrow()
     })
 
     it('case: 2020/05/28', function () {
@@ -697,37 +697,37 @@ describe('Kamailio format to Human readable datesets converter helpers', functio
     it('case: required field have correct format', function () {
 
         let options = [{}]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '', month: '', mday: '' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ month: '1', mday: '2' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: 2020, month: 2, mday: 3 }]
-        assert.doesNotThrow(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).not.toThrow()
 
         options = [{ year: '2020-2023', month: '3-10', mday: '5-15' }]
-        assert.doesNotThrow(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).not.toThrow()
     })
 
     it('case: allowed values for ranges', function () {
 
         let options = [{ year: '2020', month: '0' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '2020', month: '13' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '2020', month: '1', mday: '0' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '2020', month: '1', mday: '32' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '2021', month: '2', mday: '1-31' }]
-        assert.doesNotThrow(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).not.toThrow()
     })
 
     it('case: ranges with not existing dates', function () {
@@ -770,10 +770,10 @@ describe('Kamailio format to Human readable datesets converter helpers', functio
     it('case: reverse ranges', function () {
 
         let options = [{ year: '2021', month: '10-2' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
 
         options = [{ year: '2021', mday: '30-1' }]
-        assert.throws(() => kamailioDatesetToHuman(options))
+        expect(() => kamailioDatesetToHuman(options)).toThrow()
     })
 
     it('case: 2020/05/28', function () {

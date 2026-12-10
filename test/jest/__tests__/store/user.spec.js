@@ -115,3 +115,18 @@ describe('user store profile attribute getters', () => {
         })
     })
 })
+
+describe('user store mutations', () => {
+    it('loginSucceeded stores the jwt and the subscriber id', () => {
+        const state = { loginRequesting: true, loginError: 'previous error' }
+        userModule.mutations.loginSucceeded(state, {
+            jwt: 'abc123',
+            subscriberId: 123
+        })
+        expect(state.jwt).toBe('abc123')
+        expect(state.subscriberId).toBe(123)
+        expect(state.loginSucceeded).toBe(true)
+        expect(state.loginRequesting).toBe(false)
+        expect(state.loginError).toBeNull()
+    })
+})
