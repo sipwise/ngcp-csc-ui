@@ -1,3 +1,10 @@
+ngcp-csc-ui (12.5.1.97+0~mr12.5.1.97) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [7c46a3d] MT#64394 add missing data-cy for pbx groups details && mail2fax
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Fri, 11 Dec 2026 11:46:33 +0100
+
 ngcp-csc-ui (12.5.1.96+0~mr12.5.1.96) unstable; urgency=medium
 
   * New release.
