@@ -20,7 +20,7 @@ export default function messages () {
 
 const loadedLanguages = ['en-US']
 async function loadLanguageAsync (lang) {
-    if (i18n.locale !== lang && !loadedLanguages.includes(lang)) {
+    if (i18n.global.locale !== lang && !loadedLanguages.includes(lang)) {
         const language = lang === 'en-US' ? 'en' : lang
         await import(
             /* webpackChunkName: "lang-[request]" */
@@ -54,7 +54,6 @@ export async function setLanguage (locale) {
     const lang = normalizeLocaleCode(locale)
     setSession('locale', lang)
     await loadLanguageAsync(lang)
-    i18n.locale = lang
     i18n.global.locale = lang
 
     import(

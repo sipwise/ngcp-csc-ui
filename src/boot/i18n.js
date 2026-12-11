@@ -23,7 +23,7 @@ export default async ({ app }) => {
     app.use(i18n)
     app.i18n = i18n
     await setLanguage(currentLocale)
-    store.watch(() => i18n.locale, () => {
+    store.watch(() => i18n.global.locale, () => {
         store.dispatch('reloadLanguageRelatedData')
     })
 }

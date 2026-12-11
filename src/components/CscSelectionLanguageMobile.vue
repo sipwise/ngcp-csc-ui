@@ -41,7 +41,7 @@ export default {
     },
     computed: {
         languageLabel () {
-            const lang = _.first(this.options.filter((item) => item.value === i18n.locale))
+            const lang = _.first(this.options.filter((item) => item.value === i18n.global.locale))
             return `${this.$t('Language')} (${lang.label})`
         },
         options () {
