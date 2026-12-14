@@ -1,3 +1,10 @@
+ngcp-csc-ui (13.5.1.56+0~mr13.5.1.56) unstable; urgency=medium
+
+  [ Michael Prokop ]
+  * [c4cce74] MT#64366 Switch Dockerfile from Debian buster/bookworm to trixie
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 14 Dec 2026 15:40:25 +0100
+
 ngcp-csc-ui (13.5.1.55+0~mr13.5.1.55) unstable; urgency=medium
 
   * New release.
