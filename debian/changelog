@@ -1,3 +1,10 @@
+ngcp-csc-ui (12.5.1.98+0~mr12.5.1.98) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [f6af3f6] MT#63526 add data-cy to subscriber phonebook page
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 14 Dec 2026 11:12:09 +0100
+
 ngcp-csc-ui (12.5.1.97+0~mr12.5.1.97) unstable; urgency=medium
 
   [ Nico Schedel ]
